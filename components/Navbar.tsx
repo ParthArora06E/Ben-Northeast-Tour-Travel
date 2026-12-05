@@ -41,9 +41,11 @@ export default function Navbar() {
   useEffect(() => {
     if (!mobileOpen) {
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
       return;
     }
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
 
     const el = drawerRef.current;
     const focusables = el?.querySelectorAll<HTMLElement>(
@@ -71,6 +73,7 @@ export default function Navbar() {
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [mobileOpen]);
@@ -91,33 +94,34 @@ export default function Navbar() {
   };
 
   return (
-    <header
-      className={`fixed top-0 inset-x-0 z-50 bg-surface/95 backdrop-blur-md border-b border-line transition-shadow duration-200 ${
-        scrolled ? 'shadow-[0_4px_20px_rgba(14,23,38,0.06)]' : ''
-      }`}
-    >
-      <div className="max-w-editorial mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-4">
-        {/* Left: Crisp Architectural Monogram + Wordmark */}
-        <Link
-          href="/"
-          className="flex items-center gap-3 shrink-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-ink rounded-lg"
-        >
-          <span
-            aria-hidden="true"
-            className="w-9 h-9 rounded-lg bg-ink text-white flex flex-col items-center justify-center shrink-0 relative overflow-hidden"
+    <>
+      <header
+        className={`fixed top-0 inset-x-0 z-50 bg-surface/95 backdrop-blur-md border-b border-line transition-shadow duration-200 ${
+          scrolled ? 'shadow-[0_4px_20px_rgba(14,23,38,0.06)]' : ''
+        }`}
+      >
+        <div className="max-w-editorial mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-3">
+          {/* Left: Crisp Architectural Monogram + Wordmark */}
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 sm:gap-3 min-w-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-ink rounded-lg"
           >
-            <span className="font-serif text-sm leading-none tracking-tight">BN</span>
-            <span className="w-4 h-[2px] bg-accent mt-0.5 rounded-full" />
-          </span>
-          <span className="flex flex-col">
-            <span className="font-serif text-[18px] sm:text-[19px] leading-tight tracking-tight text-ink font-medium">
-              Ben Northeast
+            <span
+              aria-hidden="true"
+              className="w-9 h-9 rounded-lg bg-ink text-white flex flex-col items-center justify-center shrink-0 relative overflow-hidden"
+            >
+              <span className="font-serif text-sm leading-none tracking-tight">BN</span>
+              <span className="w-4 h-[2px] bg-accent mt-0.5 rounded-full" />
             </span>
-            <span className="text-[10px] uppercase tracking-[0.14em] text-stone">
-              Tour &amp; Travel · CSC Center
+            <span className="flex flex-col min-w-0">
+              <span className="font-serif text-[17px] sm:text-[19px] leading-tight tracking-tight text-ink font-medium truncate">
+                Ben Northeast
+              </span>
+              <span className="text-[9.5px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.14em] text-stone truncate">
+                Tour &amp; Travel · CSC
+              </span>
             </span>
-          </span>
-        </Link>
+          </Link>
 
         {/* Center: Clean 6-link corporate navigation */}
         <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-6">
@@ -209,7 +213,7 @@ export default function Navbar() {
           <div
             role="group"
             aria-label="Language switch"
-            className="hidden sm:inline-flex items-center rounded-md border border-line bg-paper p-0.5 text-xs font-medium"
+            className="inline-flex items-center rounded-md border border-line bg-paper p-0.5 text-[11px] sm:text-xs font-medium"
           >
             <button
               type="button"
@@ -246,32 +250,33 @@ export default function Navbar() {
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
             aria-expanded={mobileOpen}
-            className="lg:hidden w-10 h-10 rounded-lg border border-line bg-paper text-ink flex items-center justify-center"
+            className="lg:hidden w-11 h-11 rounded-lg border border-line bg-paper text-ink flex items-center justify-center shrink-0"
           >
-            <Menu className="w-5 h-5" strokeWidth={1.5} />
+            <Menu className="w-5 h-5" strokeWidth={1.6} />
           </button>
         </div>
       </div>
 
-      {/* Desktop Mega Menu */}
-      {megaOpen && (
-        <div
-          onMouseEnter={handleMegaEnter}
-          onMouseLeave={handleMegaLeave}
-          className="hidden lg:block absolute top-full inset-x-0 bg-surface border-b border-line shadow-[0_18px_40px_rgba(14,23,38,0.08)]"
-        >
-          <MegaMenuPanel onNavigate={() => setMegaOpen(false)} />
-        </div>
-      )}
+        {/* Desktop Mega Menu */}
+        {megaOpen && (
+          <div
+            onMouseEnter={handleMegaEnter}
+            onMouseLeave={handleMegaLeave}
+            className="hidden lg:block absolute top-full inset-x-0 bg-surface border-b border-line shadow-[0_18px_40px_rgba(14,23,38,0.08)]"
+          >
+            <MegaMenuPanel onNavigate={() => setMegaOpen(false)} />
+          </div>
+        )}
+      </header>
 
-      {/* Mobile & Tablet Drawer */}
+      {/* Mobile & Tablet Drawer — rendered outside <header> so backdrop-filter never clips fixed inset-0 */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-[70] flex">
+        <div className="lg:hidden fixed inset-0 h-[100dvh] z-[70] flex justify-end">
           <button
             type="button"
             aria-label="Close navigation menu"
             onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 bg-ink/40 backdrop-blur-[2px]"
+            className="fixed inset-0 h-[100dvh] bg-ink/50"
           />
 
           <div
@@ -279,15 +284,33 @@ export default function Navbar() {
             role="dialog"
             aria-modal="true"
             aria-label="Site navigation"
-            className="relative ml-auto w-[88%] max-w-sm h-full bg-surface text-ink flex flex-col overflow-y-auto shadow-2xl"
+            className="relative z-10 w-[88%] max-w-sm h-[100dvh] bg-surface text-ink flex flex-col shadow-2xl"
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-line">
-              <span className="font-serif text-lg font-medium text-ink">Ben Northeast</span>
-              <div className="flex items-center gap-2">
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-line shrink-0 bg-surface">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  aria-hidden="true"
+                  className="w-8 h-8 rounded-md bg-ink text-white flex flex-col items-center justify-center shrink-0"
+                >
+                  <span className="font-serif text-xs leading-none">BN</span>
+                  <span className="w-3.5 h-[1.5px] bg-accent mt-0.5 rounded-full" />
+                </span>
+                <div className="min-w-0">
+                  <span className="block font-serif text-base font-medium text-ink leading-tight truncate">
+                    Ben Northeast
+                  </span>
+                  <span className="block text-[10px] uppercase tracking-[0.1em] text-stone truncate">
+                    {lang === 'en' ? 'Open till 11:30 PM' : 'रात 11:30 बजे तक'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}
-                  className="min-h-[36px] px-3 rounded-md border border-line text-xs font-medium text-ink"
+                  className="min-h-[40px] px-3 rounded-lg border border-line bg-paper text-xs font-medium text-ink"
                 >
                   {lang === 'en' ? 'हिंदी' : 'EN'}
                 </button>
@@ -295,36 +318,37 @@ export default function Navbar() {
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close menu"
-                  className="w-10 h-10 rounded-lg border border-line flex items-center justify-center text-ink"
+                  className="w-11 h-11 rounded-lg border border-line bg-paper flex items-center justify-center text-ink"
                 >
-                  <X className="w-5 h-5" strokeWidth={1.5} />
+                  <X className="w-5 h-5" strokeWidth={1.6} />
                 </button>
               </div>
             </div>
 
-            <div className="flex-1 divide-y divide-line px-5 py-3">
-              <div className="py-3">
+            {/* Scrollable Navigation Links */}
+            <div className="flex-1 overflow-y-auto overscroll-contain divide-y divide-line px-5 py-2">
+              <div className="py-2">
                 <button
                   type="button"
                   onClick={() => setMobileHolidaysOpen((o) => !o)}
                   aria-expanded={mobileHolidaysOpen}
-                  className="w-full min-h-[44px] flex items-center justify-between text-base font-medium text-ink"
+                  className="w-full min-h-[48px] flex items-center justify-between text-base font-medium text-ink"
                 >
                   <span>{lang === 'en' ? 'Holidays & Tours' : 'हॉलिडे पैकेज'}</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
                       mobileHolidaysOpen ? 'rotate-180' : ''
                     }`}
-                    strokeWidth={1.5}
+                    strokeWidth={1.6}
                   />
                 </button>
 
                 {mobileHolidaysOpen && (
-                  <div className="mt-2 pl-3 space-y-1 border-l border-line">
+                  <div className="mt-1 mb-2 pl-3 space-y-1 border-l border-line">
                     <Link
                       href="/north-east"
                       onClick={() => setMobileOpen(false)}
-                      className="flex items-center min-h-[40px] text-sm font-medium text-accent-text"
+                      className="flex items-center min-h-[42px] text-sm font-medium text-accent-text"
                     >
                       {lang === 'en' ? 'All North East Tours' : 'सभी नॉर्थईस्ट टूर'}
                     </Link>
@@ -333,7 +357,7 @@ export default function Navbar() {
                         key={l.href}
                         href={l.href}
                         onClick={() => setMobileOpen(false)}
-                        className="flex items-center min-h-[40px] text-sm text-stone"
+                        className="flex items-center min-h-[40px] text-sm text-stone hover:text-ink"
                       >
                         {tr(l.label)}
                       </Link>
@@ -341,16 +365,16 @@ export default function Navbar() {
                     <Link
                       href="/international-tour-packages"
                       onClick={() => setMobileOpen(false)}
-                      className="flex items-center min-h-[40px] text-sm text-stone"
+                      className="flex items-center min-h-[40px] text-sm text-stone hover:text-ink"
                     >
                       {lang === 'en' ? 'International Journeys' : 'अंतरराष्ट्रीय यात्राएं'}
                     </Link>
                     <Link
                       href="/holidays"
                       onClick={() => setMobileOpen(false)}
-                      className="flex items-center min-h-[40px] text-sm font-medium text-ink"
+                      className="flex items-center min-h-[42px] text-sm font-semibold text-ink"
                     >
-                      {lang === 'en' ? 'View all packages →' : 'सभी पैकेज देखें →'}
+                      {lang === 'en' ? 'Browse all packages →' : 'सभी पैकेज देखें →'}
                     </Link>
                   </div>
                 )}
@@ -370,39 +394,37 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-between min-h-[48px] text-base text-ink"
+                  className="flex items-center justify-between min-h-[48px] text-[15px] font-medium text-ink"
                 >
                   <span>{item.label}</span>
-                  <ArrowUpRight className="w-4 h-4 text-stone" strokeWidth={1.5} />
+                  <ArrowUpRight className="w-4 h-4 text-stone shrink-0" strokeWidth={1.6} />
                 </Link>
               ))}
             </div>
 
-            <div className="p-5 border-t border-line bg-paper space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-stone">{tr(SITE_CONFIG.hoursSummary)}</span>
-              </div>
+            {/* Sticky Drawer Actions */}
+            <div className="p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-line bg-paper space-y-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   setMobileOpen(false);
                   openLeadPopup();
                 }}
-                className="w-full h-12 rounded-lg bg-ink text-white text-sm font-medium"
+                className="w-full h-12 rounded-xl bg-accent text-ink text-sm font-semibold hover:bg-accent-hover transition-colors"
               >
                 {lang === 'en' ? 'Plan a trip or enquiry' : 'पूछताछ भेजें'}
               </button>
               <a
                 href={SITE_CONFIG.phoneHref}
-                className="w-full h-12 rounded-lg border border-ink text-sm font-medium text-ink flex items-center justify-center gap-2"
+                className="w-full h-11 rounded-xl border border-ink bg-surface text-sm font-medium text-ink flex items-center justify-center gap-2"
               >
-                <Phone className="w-4 h-4" strokeWidth={1.5} />
+                <Phone className="w-4 h-4 text-accent-text" strokeWidth={1.7} />
                 <span>Call {SITE_CONFIG.phoneDisplay}</span>
               </a>
             </div>
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }
